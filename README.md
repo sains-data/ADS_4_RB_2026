@@ -1,13 +1,13 @@
 # ADS_4_RB_2026
 Tugas Besar ADS Kelompok 4 Kelas RB 2026
 
-# 📊 Identifikasi Komponen Evaluasi Determinan Nilai Akhir Mahasiswa ADS
+# Identifikasi Komponen Evaluasi Determinan Nilai Akhir Mahasiswa ADS
 
 Tugas Besar Analisis Data Statistika (ADS): analisis korelasi Pearson dan pemodelan Regresi Linear Berganda menggunakan bahasa R untuk mengidentifikasi komponen penilaian yang paling berpengaruh terhadap Nilai Akhir mahasiswa pada studi kasus $n = 125$ mahasiswa.
 
 ---
 
-## 📌 Latar Belakang
+## Latar Belakang
 
 Nilai akhir mahasiswa pada mata kuliah Analisis Data Statistika (ADS) merupakan akumulasi dari delapan komponen evaluasi yang mengukur aspek kognitif, psikomotorik, dan kolaborasi:
 1. Observasi (Praktik)
@@ -27,7 +27,7 @@ Nilai akhir mahasiswa pada mata kuliah Analisis Data Statistika (ADS) merupakan 
 
 ---
 
-## 🎯 Tujuan
+## Tujuan
 
 - Mengidentifikasi komponen evaluasi yang paling dominan dalam menentukan Nilai Akhir mahasiswa ADS.
 - Menganalisis arah dan kekuatan hubungan linear (korelasi Pearson) setiap komponen penilaian terhadap Nilai Akhir.
@@ -35,7 +35,7 @@ Nilai akhir mahasiswa pada mata kuliah Analisis Data Statistika (ADS) merupakan 
 
 ---
 
-## 🗂️ Dataset
+## Dataset
 
 Dataset yang digunakan adalah `Dataset Tugas Besar ADS - Nilai ADS Lengkap.csv` yang memuat catatan penilaian untuk **125 mahasiswa** ($n = 125$).
 
@@ -62,7 +62,7 @@ Dataset yang digunakan adalah `Dataset Tugas Besar ADS - Nilai ADS Lengkap.csv` 
 
 ---
 
-## 🔬 Metodologi
+## Metodologi
 
 1. **Data Cleaning & Auditing:** Memeriksa *missing value* menggunakan paket `naniar`, menghapus kolom identitas (`NIM`, `Nama`), serta menyeragamkan penamaan variabel.
 2. **Statistika Deskriptif:** Menghitung ukuran pemusatan dan penyebaran data ($n$, rata-rata/mean, dan simpangan baku/SD).
@@ -75,7 +75,7 @@ Dataset yang digunakan adalah `Dataset Tugas Besar ADS - Nilai ADS Lengkap.csv` 
 
 ---
 
-## 📈 Hasil Utama
+## Hasil Utama
 
 ### 1. Peringkat Korelasi Pearson ($r$) terhadap Nilai Akhir
 
@@ -108,7 +108,7 @@ $$\hat{Y} = 0,382 + 0,162(\text{UAS}) + 0,446(\text{Praktik}) + 0,205(\text{Tes 
 
 ---
 
-## ✅ Kesimpulan & Rekomendasi
+## Kesimpulan & Rekomendasi
 
 - **Determinan Utama:** Tes Tulis (UAS) ($r = 0,693$) dan Observasi (Praktik) ($r = 0,511$) menjadi penentu paling dominan. Sebanyak 26 mahasiswa yang memperoleh nilai UAS = 0 seluruhnya gagal mencapai batas nilai 60, sedangkan 85,9% (85 dari 99 mahasiswa) dengan nilai UAS > 0 berhasil mencapai nilai $\ge 60$.
 - **Audit Rubrik Penilaian:** Laporan Hasil Proyek memiliki korelasi sangat lemah ($r = 0,064$) karena belum terintegrasi dalam bobot kalkulasi Nilai Akhir.
@@ -166,7 +166,7 @@ rmarkdown::render("codeR_4_RB.Rmd")
 
 ---
 
-## 🧰 Teknologi
+## Teknologi
 
 * **R & R Markdown**
 * **tidyverse** (`dplyr`, `ggplot2`) — manipulasi data & visualisasi
@@ -181,6 +181,7 @@ rmarkdown::render("codeR_4_RB.Rmd")
 | --- | --- |
 | Anindya Chesta Vania | 125450003 |
 | Astrit Aisya Rahmi | 125450036 |
+| Kezia Ausylla Tartilla | 125450051 |
 | Maria Raphita Hutauruk | 125450057 |
 | Rahmad Bayu Ridho | 125450093 |
 | Nadia Callysta Putri | 125450111 |
