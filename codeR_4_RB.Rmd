@@ -1,0 +1,175 @@
+---
+title: "Kelompok4_TubesADS"
+author: "Rahmad Bayu Ridho"
+date: "2026-11-21"
+output: html_document
+---
+
+```{r}
+library(tidyverse)
+library(car)
+
+df_raw <- read.csv("Downloads/Dataset Tugas Besar ADS - Nilai ADS Lengkap.csv",
+                   check.names = FALSE)
+
+df_clean <- df_raw %>%
+  select(-NIM, -Nama) %>%
+  rename(
+    Praktik        = `Observasi (Praktik)`,
+    Presentasi     = `Unjuk Kerja (Presentasi)`,
+    Tes_Lisan      = `Tes Lisan (Tugas Kelompok)`,
+    Tugas_Individu = `Tugas Individu`,
+    UTS            = `Tes Tulis (UTS)`,
+    UAS            = `Tes Tulis (UAS)`,
+    Quiz           = `Partisipasi (Quiz)`,
+    Laporan_Proyek = `Laporan Hasil Proyek`,
+    Nilai_Akhir    = `Nilai Akhir`
+  )
+
+str(df_clean)
+cat("Total Missing Value setelah cleaning:", sum(is.na(df_clean)), "\n")
+```
+
+```{r}
+library(tidyverse)
+library(naniar)
+
+df_nilai <- read.csv("Downloads/Dataset Tugas Besar ADS - Nilai ADS Lengkap.csv",
+                     check.names = FALSE,
+                     na.strings = c("", " ", "NA", "N/A", "null"))
+
+cat(" mengidetifikasi jumlah  seluruh missing value (NA):", sum(is.na(df_nilai)), "\n\n")
+
+tabel_missing <- data.frame(
+  Nama_Kolom     = colnames(df_nilai),
+  Jumlah_Data    = nrow(df_nilai),
+  Jumlah_Missing = colSums(is.na(df_nilai)),
+  Persen_Missing = round((colSums(is.na(df_nilai)) / nrow(df_nilai)) * 100, 2),
+  row.names      = NULL
+)
+
+cat("jumlah Missing Value per Kolom\n")
+print(tabel_missing)
+
+baris_missing_nilai <- df_nilai %>%
+  select(-Nama) %>%
+  filter(if_any(everything(), is.na))
+
+cat("\nJumlah baris yang memiliki missing value pada kolom nilai:", nrow(baris_missing_nilai), "\n")
+
+gg_miss_var(df_nilai, show_pct = TRUE) +
+  labs(
+    title = "Identifikasi Missing Value per Variabel (Nilai ADS Lengkap, n = 125)",
+    x = "Variabel / Kolom",
+    y = "Jumlah Data Kosong (NA)"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+matriks_korelasi <- cor(df_clean, method = "pearson")
+
+korelasi_target <- sort(matriks_korelasi[, "Nilai_Akhir"], decreasing = TRUE)
+cat("\nPeringkat Korelasi Pearson (r) terhadap Nilai Akhir\n")
+print(round(korelasi_target, 3))
+
+uji_r_uas <- cor.test(df_clean$UAS, df_clean$Nilai_Akhir, method = "pearson")
+print(uji_r_uas)
+```
+
+```{r}
+model_regresi <- lm(Nilai_Akhir ~ UAS + Praktik + Tes_Lisan + UTS, data = df_clean)
+
+
+cat("\nRingkasan Model Regresi Linear Berganda\n")
+summary(model_regresi)
+
+cat("\n=== Nilai VIF (Uji Multikolinearitas) ===\n")
+print(vif(model_regresi))
+
+
+```
+
+```{r}
+df_clean <- df_clean %>%
+  mutate(
+    Prediksi = predict(model_regresi),
+    Residual = resid(model_regresi)
+  )
+
+df_corr_plot <- data.frame(
+  Komponen = names(korelasi_target)[-1], 
+  Korelasi = as.numeric(korelasi_target)[-1]
+)
+
+p1 <- ggplot(df_corr_plot, aes(x = reorder(Komponen, Korelasi), y = Korelasi)) +
+  geom_col(fill = "#2b5c8f", width = 0.65) +
+  geom_text(aes(label = sprintf("r = %.3f", Korelasi)), hjust = -0.15, size = 3.5) +
+  coord_flip() +
+  ylim(0, 0.85) +
+  labs(
+    title = "1. Kekuatan Korelasi Pearson (r) terhadap Nilai Akhir",
+    x = "Komponen Evaluasi",
+    y = "Koefisien Korelasi (r)"
+  ) +
+  theme_minimal()
+
+p2 <- ggplot(df_clean, aes(x = UAS, y = Nilai_Akhir)) +
+  geom_point(color = "#2b5c8f", alpha = 0.7, size = 2.5) +
+  geom_smooth(method = "lm", color = "#d9534f", fill = "#f2dede", se = TRUE) +
+  labs(
+    title = "2. Hubungan Linear Tes Tulis (UAS) vs Nilai Akhir",
+    subtitle = "Korelasi Pearson r = 0.693 (p < 0.001)",
+    x = "Nilai Tes Tulis (UAS)",
+    y = "Nilai Akhir ADS"
+  ) +
+  theme_minimal()
+
+
+p3 <- ggplot(df_clean, aes(x = Nilai_Akhir, y = Prediksi)) +
+  geom_point(color = "#27ae60", alpha = 0.75, size = 2.5) +
+  geom_abline(intercept = 0, slope = 1, color = "red", linetype = "dashed", linewidth = 1) +
+  labs(
+    title = "3. Akurasi Prediksi Model Regresi (R² = 0.863)",
+    x = "Nilai Akhir Aktual (Y)",
+    y = "Nilai Akhir Prediksi (Ŷ)"
+  ) +
+  theme_minimal()
+
+
+p4 <- ggplot(df_clean, aes(x = Prediksi, y = Residual)) +
+  geom_point(color = "#8e44ad", alpha = 0.75, size = 2.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "black", linewidth = 0.8) +
+  labs(
+    title = "4. Residual Plot (Diagnostik Error Model Regresi)",
+    x = "Nilai Prediksi (Ŷ)",
+    y = "Residual (e = Y - Ŷ)"
+  ) +
+  theme_minimal()
+
+
+print(p1)
+print(p2)
+print(p3)
+print(p4)
+
+```
+
+```{r}
+
+df_nilai <- read.csv("Downloads/Dataset Tugas Besar ADS - Nilai ADS Lengkap.csv", check.names = FALSE)
+
+
+df_numerik <- df_nilai[, !(names(df_nilai) %in% c("NIM", "Nama"))]
+
+
+hasil_statistik <- data.frame(
+  Variabel       = colnames(df_numerik),
+  n              = sapply(df_numerik, length),
+  Rata_Rata_Mean = round(sapply(df_numerik, mean), 2),
+  Simpangan_Baku = round(sapply(df_numerik, sd), 2),
+  row.names      = NULL
+)
+
+print(hasil_statistik)
+```
